@@ -25,8 +25,9 @@ def load_analyst_ratings(file_path='data/raw_analyst_ratings.csv', nrows=None):
     if 'Unnamed: 0' in df.columns:
         df = df.drop('Unnamed: 0', axis=1)
     
-    # Convert date to datetime
-    df['date'] = pd.to_datetime(df['date'], errors='coerce')
+    # Convert date to datetime and remove timezone info for consistency
+    df['date'] = pd.to_datetime(df['date'], errors='coerce', utc=True)
+    df['date'] = df['date'].dt.tz_localize(None)  # Remove timezone info
     
     # Remove rows with missing dates
     df = df.dropna(subset=['date'])
